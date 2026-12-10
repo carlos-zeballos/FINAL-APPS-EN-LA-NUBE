@@ -53,6 +53,15 @@ variable "enable_cloudfront" {
   default     = true
   description = "Falso publica el ALB por HTTP directamente (cuentas nuevas sin CloudFront habilitado)."
 }
+variable "database" {
+  type        = string
+  default     = "aurora"
+  description = "aurora (Serverless v2) o rds (PostgreSQL db.t4g.micro de la capa gratuita)."
+  validation {
+    condition     = contains(["aurora", "rds"], var.database)
+    error_message = "Elige aurora o rds."
+  }
+}
 variable "engine_version" {
   type    = string
   default = "16"
@@ -307,6 +316,7 @@ resource "aws_db_subnet_group" "private" {
   subnet_ids = aws_subnet.private[*].id
 }
 resource "aws_rds_cluster" "main" {
+  count                           = var.database == "aurora" ? 1 : 0
   cluster_identifier              = var.name
   engine                          = "aurora-postgresql"
   engine_mode                     = "provisioned"
@@ -330,15 +340,41 @@ resource "aws_rds_cluster" "main" {
   }
 }
 resource "aws_rds_cluster_instance" "db" {
-  count               = local.count
+  count               = var.database == "aurora" ? local.count : 0
   identifier          = "${var.name}-db-${count.index + 1}"
-  cluster_identifier  = aws_rds_cluster.main.id
-  engine              = aws_rds_cluster.main.engine
-  engine_version      = aws_rds_cluster.main.engine_version
+  cluster_identifier  = aws_rds_cluster.main[0].id
+  engine              = aws_rds_cluster.main[0].engine
+  engine_version      = aws_rds_cluster.main[0].engine_version
   instance_class      = "db.serverless"
   availability_zone   = local.zones[count.index]
   publicly_accessible = false
   promotion_tier      = count.index
+}
+# Perfil de capa gratuita: una instancia RDS PostgreSQL en subred privada.
+resource "aws_db_instance" "free" {
+  count                           = var.database == "rds" ? 1 : 0
+  identifier                      = var.name
+  engine                          = "postgres"
+  engine_version                  = var.engine_version
+  instance_class                  = "db.t4g.micro"
+  allocated_storage               = 20
+  storage_type                    = "gp2"
+  storage_encrypted               = true
+  db_name                         = "nao"
+  username                        = "nao_migrator"
+  manage_master_user_password     = true
+  db_subnet_group_name            = aws_db_subnet_group.private.name
+  vpc_security_group_ids          = [aws_security_group.db.id]
+  publicly_accessible             = false
+  multi_az                        = false
+  backup_retention_period         = 1
+  skip_final_snapshot             = true
+  enabled_cloudwatch_logs_exports = ["postgresql"]
+  depends_on                      = [aws_cloudwatch_log_group.db]
+}
+locals {
+  db_endpoint      = var.database == "aurora" ? aws_rds_cluster.main[0].endpoint : aws_db_instance.free[0].address
+  db_master_secret = var.database == "aurora" ? aws_rds_cluster.main[0].master_user_secret[0].secret_arn : aws_db_instance.free[0].master_user_secret[0].secret_arn
 }
 resource "aws_s3_bucket" "proofs" {
   bucket = "${var.name}-proofs-${data.aws_caller_identity.current.account_id}"
@@ -388,7 +424,7 @@ resource "aws_cloudwatch_log_group" "app" {
   retention_in_days = 30
 }
 resource "aws_cloudwatch_log_group" "db" {
-  name              = "/aws/rds/cluster/${var.name}/postgresql"
+  name              = var.database == "aurora" ? "/aws/rds/cluster/${var.name}/postgresql" : "/aws/rds/instance/${var.name}/postgresql"
   retention_in_days = 30
 }
 resource "aws_secretsmanager_secret" "runtime" {
@@ -419,7 +455,7 @@ resource "aws_iam_role_policy" "ec2" {
       { Effect = "Allow", Action = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"], Resource = [for repo in aws_ecr_repository.app : repo.arn] },
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = "${aws_s3_bucket.proofs.arn}/*" },
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.app.arn}:*" },
-      { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = [aws_secretsmanager_secret.runtime.arn, aws_secretsmanager_secret.staff.arn, aws_rds_cluster.main.master_user_secret[0].secret_arn] },
+      { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = [aws_secretsmanager_secret.runtime.arn, aws_secretsmanager_secret.staff.arn, local.db_master_secret] },
       { Effect = "Allow", Action = ["ssm:GetParameter"], Resource = "arn:aws:ssm:us-east-1:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/release" }
     ]
   })
@@ -456,11 +492,11 @@ resource "aws_launch_template" "app" {
   user_data = base64encode(templatefile("${path.module}/bootstrap.sh.tftpl", {
     name     = var.name
     registry = local.registry
-    endpoint = aws_rds_cluster.main.endpoint
+    endpoint = local.db_endpoint
     bucket   = aws_s3_bucket.proofs.id
     runtime  = aws_secretsmanager_secret.runtime.arn
     staff    = aws_secretsmanager_secret.staff.arn
-    master   = aws_rds_cluster.main.master_user_secret[0].secret_arn
+    master   = local.db_master_secret
     logs     = aws_cloudwatch_log_group.app.name
     # CloudFront y ALB agregan dos saltos de proxy delante de los contenedores.
     trust_proxy = var.certificate_arn == null && var.enable_cloudfront ? 2 : 1
@@ -486,7 +522,7 @@ resource "aws_autoscaling_group" "app" {
   lifecycle {
     ignore_changes = [desired_capacity]
   }
-  depends_on = [aws_iam_role_policy.ec2, aws_iam_role_policy_attachment.ssm, aws_rds_cluster_instance.db]
+  depends_on = [aws_iam_role_policy.ec2, aws_iam_role_policy_attachment.ssm, aws_rds_cluster_instance.db, aws_db_instance.free]
 }
 resource "aws_autoscaling_policy" "cpu" {
   count                  = var.profile == "objetivo" ? 1 : 0

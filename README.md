@@ -8,7 +8,7 @@ Aplicación académica de reservas y verificación manual de anticipos para un e
 |---|---|
 | Presentación final (20 láminas, con notas) | [PowerPoint](presentacion/Nao_Lash_Studio_Final.pptx) · [PDF](presentacion/Nao_Lash_Studio_Final.pdf) |
 | Diagrama de arquitectura física | [PNG](docs/diagrama/arquitectura-fisica.png) · [SVG editable](docs/diagrama/arquitectura-fisica.svg) · [descripción](docs/arquitectura.md) |
-| Resumen de costos | [Costos operativos en AWS](docs/costos.md) |
+| Resumen de costos | [PDF](docs/Resumen_de_costos.pdf) · [Markdown](docs/costos.md) |
 | Código de los microservicios | `src/` (reservas y anticipos) y `web/` (frontend) |
 | Infraestructura como código | `infra/` (Terraform: VPC, CloudFront, ALB, EC2 Auto Scaling, Aurora, S3, ECR, SSM, Secrets Manager, CloudWatch, IAM) |
 
