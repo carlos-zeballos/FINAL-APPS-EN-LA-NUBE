@@ -1,0 +1,47 @@
+name: Publicar y desplegar
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nao-aws
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: aws
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run check && npm run build && npm test
+      - run: docker compose --env-file .env.example up -d --build --wait && node test/e2e.mjs
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Publicar imágenes inmutables
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          DEPLOYMENT: ${{ vars.DEPLOYMENT_NAME }}
+        run: |
+          for service in reservas anticipos; do
+            repository="$DEPLOYMENT/$service"
+            if aws ecr describe-images --repository-name "$repository" --image-ids imageTag="$GITHUB_SHA" >/dev/null 2>&1; then
+              continue
+            fi
+            image="$REGISTRY/$repository:$GITHUB_SHA"
+            docker build --target "$service" -t "$image" .
+            docker push "$image"
+          done
+      - name: Migrar y desplegar en EC2
+        env:
+          DEPLOYMENT: ${{ vars.DEPLOYMENT_NAME }}
+        run: infra/deploy.sh "$DEPLOYMENT" "$GITHUB_SHA"

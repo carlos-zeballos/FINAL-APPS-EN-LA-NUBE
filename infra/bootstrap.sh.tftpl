@@ -1,0 +1,72 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y docker jq
+systemctl enable --now docker
+install -d -m 700 /etc/nao
+curl -fsSL https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem -o /etc/nao/rds.pem
+chmod 644 /etc/nao/rds.pem
+cat >/usr/local/sbin/nao-release <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+umask 077
+export AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=""
+exec 9>/etc/nao/deploy.lock
+flock 9
+mode="$1"
+if [[ "$mode" == boot ]]; then
+  tag="$(aws ssm get-parameter --name /${name}/release --query Parameter.Value --output text 2>/dev/null)" || exit 0
+  mode=run
+else
+  tag="$2"
+fi
+[[ "$tag" =~ ^[a-f0-9]{40}$ ]]
+aws ecr get-login-password | docker login --username AWS --password-stdin ${registry}
+secret() { aws secretsmanager get-secret-value --secret-id "$1" --query SecretString --output text; }
+settings="$(secret '${runtime}')"
+rp="$(jq -er '.RESERVAS_DB_PASSWORD | select(test("^[A-Za-z0-9_-]{12,}$"))' <<<"$settings")"
+ap="$(jq -er '.ANTICIPOS_DB_PASSWORD | select(test("^[A-Za-z0-9_-]{12,}$"))' <<<"$settings")"
+ik="$(jq -er '.INTERNAL_KEY | select(test("^[A-Za-z0-9_-]{32,}$"))' <<<"$settings")"
+hold="$(jq -er '(.HOLD_MINUTES // 120) | select(type=="number" and floor==. and .>=1 and .<=1440)' <<<"$settings")"
+url() { printf 'postgres://%s:%s@%s:5432/nao?sslmode=verify-full&sslrootcert=/etc/nao/rds.pem' "$1" "$2" '${endpoint}'; }
+res="${registry}/${name}/reservas:$tag"
+ant="${registry}/${name}/anticipos:$tag"
+docker pull "$res"
+if [[ "$mode" == migrate ]]; then
+  master="$(secret '${master}')"
+  users="$(secret '${staff}')"
+  username="$(jq -er .username <<<"$master")"
+  password="$(jq -er '.password|@uri' <<<"$master")"
+  export MIGRATION_DATABASE_URL="$(url "$username" "$password")"
+  export RESERVAS_DB_PASSWORD="$rp" ANTICIPOS_DB_PASSWORD="$ap"
+  export ADMIN_PASSWORD="$(jq -er .ADMIN_PASSWORD <<<"$users")"
+  export ENCARGADA_PASSWORD="$(jq -er .ENCARGADA_PASSWORD <<<"$users")"
+  export SEED_DEMO="$(jq -er '(.SEED_DEMO // false)|tostring' <<<"$users")"
+  docker run --rm -v /etc/nao/rds.pem:/etc/nao/rds.pem:ro \
+    -e MIGRATION_DATABASE_URL -e RESERVAS_DB_PASSWORD -e ANTICIPOS_DB_PASSWORD \
+    -e ADMIN_PASSWORD -e ENCARGADA_PASSWORD -e SEED_DEMO "$res" node dist/migrate.js
+  exit
+fi
+[[ "$mode" == run ]]
+docker pull "$ant"
+docker network inspect nao >/dev/null 2>&1 || docker network create nao
+docker rm -f reservas anticipos 2>/dev/null || true
+log=(--log-driver awslogs --log-opt awslogs-region=us-east-1 --log-opt awslogs-group='${logs}')
+export INTERNAL_KEY="$ik" HOLD_MINUTES="$hold" TRUST_PROXY=${trust_proxy}
+export DATABASE_URL="$(url reservas "$rp")"
+docker run -d --restart unless-stopped --name reservas --network nao -p 8080:8080 \
+  "$${log[@]}" --log-opt awslogs-stream="$(hostname)/reservas" -v /etc/nao/rds.pem:/etc/nao/rds.pem:ro \
+  -e DATABASE_URL -e INTERNAL_KEY -e HOLD_MINUTES -e TRUST_PROXY "$res"
+export DATABASE_URL="$(url anticipos "$ap")"
+# Host networking allows the SDK to use IMDSv2 with a hop limit of one.
+docker run -d --restart unless-stopped --name anticipos --network host \
+  "$${log[@]}" --log-opt awslogs-stream="$(hostname)/anticipos" -v /etc/nao/rds.pem:/etc/nao/rds.pem:ro \
+  -e DATABASE_URL -e INTERNAL_KEY -e TRUST_PROXY -e RESERVAS_URL=http://127.0.0.1:8080 \
+  -e AWS_REGION=us-east-1 -e S3_BUCKET='${bucket}' "$ant"
+for attempt in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8080/health && curl -fsS http://127.0.0.1:8081/health; then exit 0; fi
+  sleep 2
+done
+exit 1
+SCRIPT
+chmod 700 /usr/local/sbin/nao-release
+/usr/local/sbin/nao-release boot

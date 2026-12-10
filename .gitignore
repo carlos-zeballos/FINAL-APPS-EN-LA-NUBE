@@ -1,0 +1,13 @@
+.env
+node_modules/
+dist/
+/public/
+.terraform/
+*.tfstate*
+*.tfplan
+*.auto.tfvars
+.DS_Store
+
+# Credenciales locales del despliegue
+.credenciales-aws.txt
+infra/*.secret.json
