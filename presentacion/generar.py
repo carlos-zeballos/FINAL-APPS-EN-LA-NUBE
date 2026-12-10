@@ -30,6 +30,11 @@ prs.slide_width, prs.slide_height = Pt(960), Pt(540)
 pdf = canvas.Canvas(str(HERE / f'{NAME}.pdf'), pagesize=(960, 540))
 pdf.setTitle('Nao Lash Studio · Proyecto final')
 notes = []
+EXPONE = {1:'Kenny Tejada',2:'Kenny Tejada',3:'Kenny Tejada',4:'Kenny Tejada',
+          5:'Dulexi Rivera',6:'Dulexi Rivera',7:'Dulexi Rivera',8:'Dulexi Rivera',
+          9:'Carlos Zeballos',10:'Carlos Zeballos',11:'Carlos Zeballos',12:'Carlos Zeballos',
+          13:'Carlos Avalos',14:'Carlos Avalos',15:'Carlos Avalos',16:'Carlos Avalos',
+          17:'Kepler Perez',18:'Kepler Perez',19:'Kepler Perez',20:'Kepler Perez'}
 slide = None
 
 
@@ -96,7 +101,8 @@ def text(value, x, y, width, size=20, font='body', tint=ink):
 def begin(section, title, note, subtitle=None):
     global slide
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    slide.notes_slide.notes_text_frame.text = note
+    who = EXPONE[len(prs.slides)]
+    slide.notes_slide.notes_text_frame.text = f'Expone: {who}. ' + note
     notes.append((title, note))
     rect(0,0,960,540,cream)
     text(section.upper(), 48, 27, 800, 11, 'bold', accent)
@@ -105,6 +111,7 @@ def begin(section, title, note, subtitle=None):
         text(subtitle, 49, 102, 860, 14, 'body', muted)
     rule(48, 500, 912, 500)
     text('NAO LASH STUDIO   /   IDAT', 48, 511, 320, 10, 'bold', muted)
+    text(f'EXPONE · {who.upper()}', 560, 511, 280, 10, 'bold', accent)
     text(f'{len(prs.slides):02d} / 20', 865, 511, 48, 10, 'bold', muted)
 
 

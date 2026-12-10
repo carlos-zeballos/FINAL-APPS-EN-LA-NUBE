@@ -4,6 +4,19 @@
 
 Usa el PowerPoint en vista del moderador. Cada lámina incluye notas. Abre dos ventanas, una para el cliente y otra para el personal. Comprueba el catálogo y recuerda que el enlace de Cloudflare cambia al reiniciar el túnel. Si el túnel no está disponible, usa la instancia local. Ten listo el [PDF ficticio](../docs/comprobante-demo.pdf). Inicia sesión en privado y oculta el código de consulta al proyectar.
 
+## Reparto de la exposición
+
+| Integrante | Láminas | Tema |
+|---|---|---|
+| Kenny Tejada | 1 a 4 | Portada, contexto, problemática y alcance |
+| Dulexi Rivera | 5 a 8 | Estrategia, arquitectura en AWS, diagrama físico e implementación |
+| Carlos Zeballos | 9 a 12 | Servicios AWS, automatización, catálogo y reserva con anticipo |
+| Carlos Avalos | 13 a 16 | Comprobantes, revisión manual, agenda e historial |
+| Kepler Perez | 17 a 20 | Seguridad, validación, costos, limitaciones y recomendaciones |
+| Carlos Zeballos | Demo | Recorrido en vivo de la aplicación |
+
+Cada lámina indica en el pie quién la expone y sus notas empiezan con el nombre.
+
 ## Exposición · 6 minutos
 
 | Láminas | Tiempo | Qué decir |
