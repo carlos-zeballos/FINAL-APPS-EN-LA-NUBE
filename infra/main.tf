@@ -48,6 +48,11 @@ variable "certificate_arn" {
   default     = null
   description = "ARN de un certificado ACM en us-east-1. Sin dominio propio, CloudFront entrega HTTPS con su certificado *.cloudfront.net."
 }
+variable "enable_cloudfront" {
+  type        = bool
+  default     = true
+  description = "Falso publica el ALB por HTTP directamente (cuentas nuevas sin CloudFront habilitado)."
+}
 variable "engine_version" {
   type    = string
   default = "16"
@@ -121,11 +126,20 @@ data "aws_ec2_managed_prefix_list" "cloudfront" {
 }
 # Sin certificado, el ALB solo acepta HTTP desde la red de origen de CloudFront.
 resource "aws_vpc_security_group_ingress_rule" "from_cloudfront" {
+  count             = var.enable_cloudfront ? 1 : 0
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
   prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
+}
+resource "aws_vpc_security_group_ingress_rule" "http_public" {
+  count             = var.enable_cloudfront ? 0 : 1
+  security_group_id = aws_security_group.alb.id
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
 }
 resource "aws_vpc_security_group_ingress_rule" "https" {
   count             = var.certificate_arn == null ? 0 : 1
@@ -256,7 +270,7 @@ resource "aws_lb_listener_rule" "anticipos" {
     }
   }
   dynamic "condition" {
-    for_each = var.certificate_arn == null ? [1] : []
+    for_each = var.certificate_arn == null && var.enable_cloudfront ? [1] : []
     content {
       http_header {
         http_header_name = local.origin_header
@@ -274,9 +288,17 @@ resource "aws_lb_listener_rule" "reservas" {
     target_group_arn = aws_lb_target_group.app["reservas"].arn
   }
   condition {
-    http_header {
-      http_header_name = local.origin_header
-      values           = [random_password.origin.result]
+    path_pattern {
+      values = ["/*"]
+    }
+  }
+  dynamic "condition" {
+    for_each = var.enable_cloudfront ? [1] : []
+    content {
+      http_header {
+        http_header_name = local.origin_header
+        values           = [random_password.origin.result]
+      }
     }
   }
 }
@@ -441,7 +463,7 @@ resource "aws_launch_template" "app" {
     master   = aws_rds_cluster.main.master_user_secret[0].secret_arn
     logs     = aws_cloudwatch_log_group.app.name
     # CloudFront y ALB agregan dos saltos de proxy delante de los contenedores.
-    trust_proxy = var.certificate_arn == null ? 2 : 1
+    trust_proxy = var.certificate_arn == null && var.enable_cloudfront ? 2 : 1
   }))
 }
 resource "aws_autoscaling_group" "app" {
@@ -479,7 +501,7 @@ resource "aws_autoscaling_policy" "cpu" {
   }
 }
 output "alb_dns" { value = aws_lb.main.dns_name }
-output "app_url" { value = "https://${aws_cloudfront_distribution.app.domain_name}" }
+output "app_url" { value = var.enable_cloudfront ? "https://${aws_cloudfront_distribution.app[0].domain_name}" : "http://${aws_lb.main.dns_name}" }
 output "runtime_secret" { value = aws_secretsmanager_secret.runtime.name }
 output "staff_bootstrap_secret" { value = aws_secretsmanager_secret.staff.name }
 output "registry" { value = local.registry }

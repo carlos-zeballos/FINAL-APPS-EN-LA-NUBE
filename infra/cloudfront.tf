@@ -11,6 +11,7 @@ data "aws_cloudfront_origin_request_policy" "all_viewer" {
   name = "Managed-AllViewerExceptHostHeader"
 }
 resource "aws_cloudfront_distribution" "app" {
+  count           = var.enable_cloudfront ? 1 : 0
   enabled         = true
   comment         = "${var.name} · frontend y APIs"
   price_class     = "PriceClass_100"
