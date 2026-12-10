@@ -2,6 +2,18 @@
 
 Aplicación académica de reservas y verificación manual de anticipos para un estudio de belleza en Lima. El proyecto aplica la estrategia **Refactor** del parcial. El catálogo de ejemplo usa precios, duraciones y clientes ficticios. La paleta rosa y terracota, el logotipo tipográfico y las demás decisiones visuales son una propuesta para la demostración.
 
+## Entregables del examen final
+
+| Entregable | Archivo |
+|---|---|
+| Presentación final (20 láminas, con notas) | [PowerPoint](presentacion/Nao_Lash_Studio_Final.pptx) · [PDF](presentacion/Nao_Lash_Studio_Final.pdf) |
+| Diagrama de arquitectura física | [PNG](docs/diagrama/arquitectura-fisica.png) · [SVG editable](docs/diagrama/arquitectura-fisica.svg) · [descripción](docs/arquitectura.md) |
+| Resumen de costos | [Costos operativos en AWS](docs/costos.md) |
+| Código de los microservicios | `src/` (reservas y anticipos) y `web/` (frontend) |
+| Infraestructura como código | `infra/` (Terraform: VPC, CloudFront, ALB, EC2 Auto Scaling, Aurora, S3, ECR, SSM, Secrets Manager, CloudWatch, IAM) |
+
+![Arquitectura física](docs/diagrama/arquitectura-fisica.png)
+
 ## Arranque local
 
 Requiere Docker con Compose v2. En instalaciones con el binario independiente, sustituye `docker compose` por `docker-compose`.

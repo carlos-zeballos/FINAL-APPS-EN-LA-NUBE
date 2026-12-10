@@ -1,6 +1,6 @@
 # Resumen de costos (USD)
 
-| Concepto | Perfil objetivo (producción) | Perfil demo (desplegado) |
+| Concepto | Perfil objetivo (producción) | Perfil demo |
 |---|---:|---:|
 | Costo operativo mensual estimado | **US$153,80** | **US$90,43** |
 | Costo por hora (720 h) | US$0,21 | US$0,13 |
