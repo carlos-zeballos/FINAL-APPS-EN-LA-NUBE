@@ -1,6 +1,17 @@
+# Resumen de costos (USD)
+
+| Concepto | Perfil objetivo (producción) | Perfil demo (desplegado) |
+|---|---:|---:|
+| Costo operativo mensual estimado | **US$153,80** | **US$90,43** |
+| Costo por hora (720 h) | US$0,21 | US$0,13 |
+| Costo por día | US$5,13 | US$3,01 |
+| Costo anual estimado | US$1.845,60 | US$1.085,16 |
+
+El costo operativo es el gasto recurrente cuando la aplicación entra en operación. Los componentes de mayor peso son Aurora (57 % del objetivo), EC2 con EBS (22 %) y el balanceador junto con las IPv4 públicas (20 %). CloudFront, IAM, el endpoint de S3 y el proveedor OIDC no generan cargo en este volumen.
+
 # Estimación mensual en USD
 
-**Región** us-east-1, Norte de Virginia. **Fecha de consulta** 30 de noviembre de 2026. Modelo de 720 horas (30 días), EC2 Linux On-Demand, capacidad base con escalamiento fuera de la estimación. Aurora Standard a 0,5 ACU media por instancia como escenario de baja carga. Se asumen 10 GB de volumen de base, 1 millón de I/O, 5 GB de S3 incluyendo versiones, 2.000 PUT, 20.000 GET, 2 GB de imágenes de contenedor y 1 GB de logs ingeridos y retenidos. Los importes son referencias de páginas públicas, sujetos al consumo y las tarifas de la cuenta.
+**Región** us-east-1, Norte de Virginia. **Fecha de consulta** 30 de noviembre de 2026, revisada el 10 de diciembre de 2026 al incorporar CloudFront. Modelo de 720 horas (30 días), EC2 Linux On-Demand, capacidad base con escalamiento fuera de la estimación. Aurora Standard a 0,5 ACU media por instancia como escenario de baja carga. Se asumen 10 GB de volumen de base, 1 millón de I/O, 5 GB de S3 incluyendo versiones, 2.000 PUT, 20.000 GET, 2 GB de imágenes de contenedor y 1 GB de logs ingeridos y retenidos. Los importes son referencias de páginas públicas, sujetos al consumo y las tarifas de la cuenta.
 
 | Componente | Base de cálculo | Objetivo | Demo |
 |---|---|---:|---:|
@@ -19,6 +30,8 @@
 | CloudWatch Logs | 1 GB ingerido × US$0,50 + 1 GB retenido × US$0,03. [AWS CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) | 0,53 | 0,53 |
 | Registro ECR | 2 GB × US$0,10. [AWS ECR](https://aws.amazon.com/ecr/pricing/) | 0,20 | 0,20 |
 | Secrets Manager | 3 secretos × US$0,40 + 20 llamadas × US$0,05/10.000. [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/pricing/) | 1,20 | 1,20 |
+| CloudFront | Entrada HTTPS pública. 5 GB de salida y menos de 1 millón de solicitudes, dentro de la capa siempre gratuita de 1 TB y 10 millones de solicitudes mensuales. [AWS CloudFront](https://aws.amazon.com/cloudfront/pricing/) | 0,00 | 0,00 |
+| GitHub OIDC e IAM | Proveedor de identidad y roles sin cargo. [AWS IAM](https://aws.amazon.com/iam/) | 0,00 | 0,00 |
 | NAT / endpoint gateway S3 | Sin NAT; gateway sin cargo horario ni por procesamiento. [AWS VPC](https://aws.amazon.com/vpc/pricing/) | 0,00 | 0,00 |
 | **Total base estimado** | Suma de filas redondeadas | **153,80** | **90,43** |
 
