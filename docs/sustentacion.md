@@ -4,7 +4,7 @@
 
 | N.º | Diapositiva | Contenido visible |
 |---:|---|---|
-| 1 | Nao Lash Studio | Gestión de reservas y control de anticipos. Desarrollo de Aplicaciones en la Nube · IDAT · 2026. Kenny Tejada, Dulexi Rivera, Carlos Zeballos, Carlos Avalos y Gerver Torres. Docente Ing. Alberto Velásquez. |
+| 1 | Nao Lash Studio | Gestión de reservas y control de anticipos. Desarrollo de Aplicaciones en la Nube · IDAT · 2026. Kenny Tejada, Dulexi Vilera, Carlos Zeballos, Carlos Avalos y Gerver Torres. Docente Ing. Alberto Velásquez. |
 | 2 | Cómo trabaja el estudio | WhatsApp o Instagram → revisión manual de horarios → anticipo → registro en hoja local. |
 | 3 | Problemas del parcial | Demoras, turnos duplicados, dependencia de un equipo, pérdida de información, anticipos difíciles de controlar e historial disperso. |
 | 4 | Demanda y operación | ≈216 citas mensuales. Lunes a sábado de 09:00 a 19:00, hora de Lima. Dos cabinas de pestañas, una de cejas y labios. |

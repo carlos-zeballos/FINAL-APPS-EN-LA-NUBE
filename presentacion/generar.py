@@ -31,7 +31,7 @@ pdf = canvas.Canvas(str(HERE / f'{NAME}.pdf'), pagesize=(960, 540))
 pdf.setTitle('Nao Lash Studio · Proyecto final')
 notes = []
 EXPONE = {1:'Kenny Tejada',2:'Kenny Tejada',3:'Kenny Tejada',4:'Kenny Tejada',
-          5:'Dulexi Rivera',6:'Dulexi Rivera',7:'Dulexi Rivera',8:'Dulexi Rivera',
+          5:'Dulexi Vilera',6:'Dulexi Vilera',7:'Dulexi Vilera',8:'Dulexi Vilera',
           9:'Carlos Zeballos',10:'Carlos Zeballos',11:'Carlos Zeballos',12:'Carlos Zeballos',
           13:'Carlos Avalos',14:'Carlos Avalos',15:'Carlos Avalos',16:'Carlos Avalos',
           17:'Gerver Torres',18:'Gerver Torres',19:'Gerver Torres',20:'Gerver Torres'}
@@ -167,7 +167,7 @@ text('Desarrollo de Aplicaciones en la Nube',75,285,470,20,'bold')
 text('Docente · Ing. Alberto Velásquez',75,322,460,17)
 text('IDAT · Examen final',75,390,450,15,'bold',accent)
 text('github.com/carlos-zeballos/FINAL-APPS-EN-LA-NUBE',75,418,480,12,'body',muted)
-card(605,130,307,329,'EQUIPO','Kenny Tejada\nDulexi Rivera\nCarlos Zeballos\nCarlos Avalos\nGerver Torres')
+card(605,130,307,329,'EQUIPO','Kenny Tejada\nDulexi Vilera\nCarlos Zeballos\nCarlos Avalos\nGerver Torres')
 end()
 
 begin('Contexto','Cómo opera el estudio',
