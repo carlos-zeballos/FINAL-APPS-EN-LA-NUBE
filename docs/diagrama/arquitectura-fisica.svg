@@ -14,7 +14,7 @@
     </style>
   </defs>
   <rect width="1600" height="1040" fill="#ffffff"/>
-  <text x="20" y="34" font-size="24" font-weight="bold" fill="#232F3E">Nao Lash Studio · Diagrama de arquitectura física en AWS</text>
+  <text x="20" y="34" font-size="24" font-weight="bold" fill="#232F3E">Nao Lash Studio · Diagrama físico TO-BE del sistema en AWS</text>
   <text x="20" y="56" class="s">Perfil demo (1 EC2 · Aurora escritor) · el perfil objetivo añade la EC2 y la réplica de la AZ b · región us-east-1</text>
 
   <!-- Usuarios -->

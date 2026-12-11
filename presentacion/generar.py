@@ -231,7 +231,7 @@ text('Secrets Manager · CloudWatch Logs · ECR · Systems Manager · IAM de mí
 text(('Desplegado: perfil demo con 1 EC2 y Aurora escritor.' if D else 'Definido en Terraform: perfil demo con 1 EC2 y Aurora escritor.')+' Perfil objetivo: 2 a 4 EC2 y réplica.',49,462,862,14,'body',muted)
 end()
 
-begin('Entregable · diagrama físico','Diagrama de arquitectura física',
+begin('Entregable · diagrama físico','Diagrama físico TO-BE',
       'Este es el diagrama físico entregado. Muestra subredes con su rango CIDR, zonas de disponibilidad, puertos, grupos de seguridad, sistema operativo y tamaño de instancia. El archivo en alta resolución está en docs/diagrama del repositorio para ampliarlo durante la exposición.')
 picture(DIAGRAM,48,98,600,396)
 card(668,112,244,372,'DETALLE','Puertos 443, 80, 8080, 8081 y 5432\nCIDR por subred\nGrupos de seguridad encadenados\nAmazon Linux 2023 y Docker\nEn línea punteada, lo que solo existe en el perfil objetivo')
