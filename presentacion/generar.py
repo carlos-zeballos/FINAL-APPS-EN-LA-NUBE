@@ -34,7 +34,7 @@ EXPONE = {1:'Kenny Tejada',2:'Kenny Tejada',3:'Kenny Tejada',4:'Kenny Tejada',
           5:'Dulexi Rivera',6:'Dulexi Rivera',7:'Dulexi Rivera',8:'Dulexi Rivera',
           9:'Carlos Zeballos',10:'Carlos Zeballos',11:'Carlos Zeballos',12:'Carlos Zeballos',
           13:'Carlos Avalos',14:'Carlos Avalos',15:'Carlos Avalos',16:'Carlos Avalos',
-          17:'Kepler Perez',18:'Kepler Perez',19:'Kepler Perez',20:'Kepler Perez'}
+          17:'Gerver Torres',18:'Gerver Torres',19:'Gerver Torres',20:'Gerver Torres'}
 slide = None
 
 
@@ -167,7 +167,7 @@ text('Desarrollo de Aplicaciones en la Nube',75,285,470,20,'bold')
 text('Docente · Ing. Alberto Velásquez',75,322,460,17)
 text('IDAT · Examen final',75,390,450,15,'bold',accent)
 text('github.com/carlos-zeballos/FINAL-APPS-EN-LA-NUBE',75,418,480,12,'body',muted)
-card(605,130,307,329,'EQUIPO','Kenny Tejada\nDulexi Rivera\nCarlos Zeballos\nCarlos Avalos\nKepler Perez')
+card(605,130,307,329,'EQUIPO','Kenny Tejada\nDulexi Rivera\nCarlos Zeballos\nCarlos Avalos\nGerver Torres')
 end()
 
 begin('Contexto','Cómo opera el estudio',

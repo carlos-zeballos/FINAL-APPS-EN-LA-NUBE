@@ -12,7 +12,7 @@ Usa el PowerPoint en vista del moderador. Cada lámina incluye notas. Abre dos v
 | Dulexi Rivera | 5 a 8 | Estrategia, arquitectura en AWS, diagrama físico e implementación |
 | Carlos Zeballos | 9 a 12 | Servicios AWS, automatización, catálogo y reserva con anticipo |
 | Carlos Avalos | 13 a 16 | Comprobantes, revisión manual, agenda e historial |
-| Kepler Perez | 17 a 20 | Seguridad, validación, costos, limitaciones y recomendaciones |
+| Gerver Torres | 17 a 20 | Seguridad, validación, costos, limitaciones y recomendaciones |
 | Carlos Zeballos | Demo | Recorrido en vivo de la aplicación |
 
 Cada lámina indica en el pie quién la expone y sus notas empiezan con el nombre.
